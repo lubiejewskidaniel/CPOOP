@@ -30,20 +30,7 @@ CPOOP separates the shopping experience from the transactional operation that cr
 
 ## System architecture
 
-```mermaid
-flowchart TD
-    U[User] --> N[Next.js App Router]
-    N --> C[Products and pharmacy discovery]
-    C --> M[Leaflet map]
-    N --> B[Basket and checkout]
-    N --> R[Role-based application areas]
-    N --> P[React providers and context]
-    P --> A[Firebase Authentication]
-    C --> F[(Cloud Firestore)]
-    B --> T[Firestore transaction]
-    T --> F
-    R --> F
-```
+![System architecture diagram — CPOOP](architecture.svg)
 
 *Conceptual application architecture. Firebase supplies identity and data services; role-specific UI is not by itself a security boundary.*
 
@@ -51,16 +38,7 @@ flowchart TD
 
 The central engineering feature is implemented in [CartClient.jsx](components/cart/CartClient.jsx). Rather than relying on the stock quantity shown when an item was added to the basket, checkout reads the current product documents within a Firestore transaction.
 
-```mermaid
-flowchart TD
-    A[Authenticated checkout request] --> B[Start Firestore transaction]
-    B --> C[Read each product document]
-    C --> D{All requested quantities available?}
-    D -->|No| E[Abort transaction and report error]
-    D -->|Yes| F[Update product quantities]
-    F --> G[Create order document]
-    G --> H[Commit all writes atomically]
-```
+![Workflow diagram — CPOOP](workflow.svg)
 
 The intended design avoids partial order creation when a stock check fails, provided the relevant data writes are correctly authorised and constrained. This is an important distinction between client-side feedback and persisted data consistency. It does not establish independently verified concurrency or security guarantees.
 
